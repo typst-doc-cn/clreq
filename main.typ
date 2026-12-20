@@ -718,13 +718,47 @@ $ f(x) = y "（定义8）" $
 >>> (decoded: #pretty-repr(hash))
 ```
 
-== Grapheme/word segmentation & selection <segmentation>
+== #bbl(en: [Grapheme/word segmentation & selection], zh: [字素/词语的分割与选择]) <segmentation>
 
 #prompt(from-w3c: "https://www.w3.org/TR/clreq-gap/#segmentation")[
-  This is about how text is divided into graphemes, words, sentences, etc., and behaviour associated with that. Are there special requirements for the following operations: forwards/backwards deletion, cursor movement & selection, character counts, searching & matching, text insertion, line-breaking, justification, case conversions, sorting? Are words separated by spaces, or other characters? Are there special requirements when double-clicking or triple-clicking on the text? Are words hyphenated? (Some of the answers to these questions may be picked up in other sections, such as @line-breaking, or @initials.)
+  #babel(
+    en: [This is about how text is divided into graphemes, words, sentences, etc., and behaviour associated with that. Are there special requirements for the following operations: forwards/backwards deletion, cursor movement & selection, character counts, searching & matching, text insertion, line-breaking, justification, case conversions, sorting? Are words separated by spaces, or other characters? Are there special requirements when double-clicking or triple-clicking on the text? Are words hyphenated? (Some of the answers to these questions may be picked up in other sections, such as @line-breaking, or @initials.)],
+    zh: [此处讨论文本如何划分为字素、词语、句子等，以及相关行为。向前或向后删除、移动光标与选择、统计字数、检索与匹配、插入文本、断行、两端对齐、转换大小写、排序这些操作是否有特殊需求？词语之间用空格还是什么字符分隔？双击与三击文本是否有特殊需求？词语是否使用连字符？（某些问题的情况可能写在其它章节，例如@line-breaking、@initials。）],
+  )
 ]
 
-#level.ok
+=== #bbl(en: [No convenient way to remove the space after references], zh: [交叉引用后侧的空格不方便去掉]) <ref-space>
+
+#level.advanced
+#issue("typst#3010", closed: true)
+#issue("typst#4172")
+
+#babel(
+  en: [Chinese words are not separated by spaces, so #link("https://typst.app/docs/reference/model/ref/")[references] sometimes need to be placed closely before the following text without a space. At present, there is no simple and proper way to achieve this; one has to use cumbersome syntax or exploit invalid escape sequences.],
+  zh: [中文不用空格分词，有时希望#link("https://typst.app/docs/reference/model/ref/")[交叉引用]与后文紧密排列，而不加空格。实现这种效果目前没有简单而正常的方法，只能使用繁琐语法或无效转义序列。],
+)
+
+```example-page
+>>> = Current
+#show ref: it => {
+  let el = it.element
+  if el != none and el.has("body") {
+    set text(green.darken(40%))
+    link(el.location(), el.body)
+  } else {
+    it
+  }
+}
+== 标题 <sec>
+#let sec = [@sec]
+- 繁琐#[@sec]与反常@sec\的方法
+- 简单@sec;而正常#sec;的方法
+>>>#parbreak()
+>>> = Expected
+>>> == 标题
+>>> - 繁琐#[@sec]与反常#[@sec]的方法
+>>> - 简单#[@sec]而正常#sec;的方法
+```
 
 = #bbl(en: [Punctuation & inline features], zh: [标点符号及其它行内特性]) <h-inline>
 
@@ -1257,6 +1291,7 @@ $ f(x) = y "（定义8）" $
 #level.advanced
 #issue("typst#261")
 #issue("typst#6582")
+#pull("typst#7782")
 
 #babel(
   en: [#link("https://www.w3.org/TR/clreq/#hanging_punctuation_marks_at_line_end")[Most Chinese publications do not use hanging punctuation at line end], and there are also certain styles that prefer hanging. The #link("https://typst.app/docs/reference/text/text/#parameters-overhang")[`text.overhang`] parameter needs to be more configurable.],
@@ -1512,22 +1547,28 @@ $ integral f dif x $
   )
 ]
 
-=== #bbl(en: [CJK-Latin-spacing does not work around `raw`], zh: [`raw`两边缺少中西间距]) <cjk-latin-around-raw>
+=== #bbl(en: [CJK-Latin spacing does not work around `raw`], zh: [`raw`两边缺少中西间距]) <cjk-latin-around-raw>
 
 #level.advanced
 #issue("typst#2702")
 #workaround("https://typst-doc-cn.github.io/guide/FAQ/chinese-space.html")
+#workaround("https://typst.app/universe/package/cjk-spacer")
 
-```example
+#babel(
+  en: [When adding CJK-Latin spacing, Typst currently treats `raw` the same as regular text. This approach remains to be further discussed.],
+  zh: [添加中西间距时，目前typst会把`raw`与普通文本同等处理。这种做法有待商榷。],
+)
+
+```example-page
 >>> Current: \
-汉字`(code)`汉字
+汉字`func()`汉字
 
 >>> Expected: \
->>> 汉字#h(0.25em)`(code)`#h(0.25em)汉字
+>>> 汉字#h(0.25em)`func()`#h(0.25em)汉字
 ```
 
 === #bbl(
-  en: [CJK-Latin-spacing does not work around inline equations],
+  en: [CJK-Latin spacing does not work around inline equations],
   zh: [行内公式两边缺少中西间距],
 ) <cjk-latin-around-math>
 
@@ -1535,6 +1576,7 @@ $ integral f dif x $
 #issue("typst#2703")
 #pull("typst#5607", rejected: true)
 #workaround("https://typst-doc-cn.github.io/guide/FAQ/chinese-space.html")
+#workaround("https://typst.app/universe/package/cjk-spacer")
 
 ```example
 >>> Current: \
@@ -1684,6 +1726,20 @@ $ integral f dif x $
 >>> #text(font: "New Computer Modern")[Expected:] \
 >>> 朋友告訴我，#h(-0.25em)「這是極富潛力的軟體。#h(-0.25em)」
 ```
+
+=== #bbl(
+  en: [Width adjustment for half-width punctuations],
+  zh: [半宽标点之宽度调整],
+) <halfwidth-punct-adjust>
+
+#level.advanced
+#issue("typst#9104")
+#pull("typst#9139")
+
+#babel(
+  en: [Some fonts provide punctuation marks as half-width. When the current Typst uses these fonts, the width adjustment rule for them is not ideal.],
+  zh: [个别字体将标点符号设置成半宽。目前 typst 使用这种字体时，调整标点符号宽度的规则不甚理想。],
+)
 
 == #bbl(en: [Baselines, line-height, etc.], zh: [基线、行高等]) <baselines>
 
