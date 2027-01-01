@@ -1734,7 +1734,7 @@ $ integral f dif x $
 
 #level.advanced
 #issue("typst#9104")
-#pull("typst#9139")
+#pull("typst#9139", rejected: true)
 
 #babel(
   en: [Some fonts provide punctuation marks as half-width. When the current Typst uses these fonts, the width adjustment rule for them is not ideal.],
@@ -2400,8 +2400,11 @@ $ integral f dif x $
 
 === #bbl(en: [`第1卷` is incorrectly treated as numeric], zh: [`第1卷`被错当为数值]) <csl-is-numeric>
 
-#level.advanced
-#issue("hayagriva#439")
+#level.ok
+#issue("hayagriva#439", closed: true)
+#pull("hayagriva#596", merged: true)
+
+#till-next(now-fixed.with(last-affected: "0.15.1", last-level: "advanced"))
 
 #babel(
   en: [The `volume` field of an entry can be either numeric (e.g., `2`, `2a`) or non-numeric (e.g., `第2卷`, `2nd volume`), and the CSL style may use ```xml <if is-numeric="volume">``` to implement conditional rendering.],
